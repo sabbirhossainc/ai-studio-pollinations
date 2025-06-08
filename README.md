@@ -24,30 +24,36 @@ This project is a React application built using **Vite** and **JavaScript** (no 
 ## 🚀 Features
 
 ### ✅ State-Based Routing
+
 - Managed routing manually using a React state variable named `route`.
 - Conditional rendering of pages like `Create Image` and `Downloaded Images` based on the current `route` value.
 - Navigation controlled from a navbar without using external routing libraries.
 
 ### ✅ Image Generation with Pollinations AI REST API
+
 - Text prompt input triggers API call to generate images.
 - Advanced settings include model selection (fetched dynamically), height, width, and ratio presets.
 - Generates random seeds for every image request to ensure unique images.
 
 ### ✅ Download Functionality
+
 - Download button allows users to save generated images locally.
 - Tracks downloaded images in app state.
 - Download page shows a unique list of downloaded images without duplicates.
 
 ### ✅ Responsive and Clean UI
+
 - Used the provided HTML/Tailwind CSS template strictly without modifications.
 - Maintained consistent UX/UI as per assignment guidelines.
 
 ### ✅ Toast Notifications (React Toastify)
+
 - Integrated **React Toastify** for responsive, visually appealing toast messages.
 - Automatically displays **error messages** and **notifications** based on model API responses.
 - Notifies users about image generation success, API errors, timeouts, and download actions.
 
 ### ✅ Image Loader and Error Handling
+
 - Displays placeholders while images load.
 - Implements fetch timeouts to detect slow API responses.
 - Shows fallback messages such as "Unable to Load" when image loading fails.
@@ -96,23 +102,23 @@ src/
 | └── svgs.jsx
 ├── App.jsx
 └── main.jsx
-```
 
 ---
 
 ## ⚙️ Setup & Run Instructions
 
 1. Clone your repo and navigate inside:
+
    ```bash
-   git clone <your-repo-url>
-   cd <your-project-folder>
+   git clone <https://github.com/sabbirhossainc/ai-studio-pollinations.git>
+   cd <ai-studio-pollinations>
    ```
 
 2. Install dependencies:
    ```bash
    npm install
    ```
-2. Run the dev server:
+3. Run the dev server:
    ```bash
    npm run dev
    ```
