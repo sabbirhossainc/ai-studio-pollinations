@@ -111,8 +111,8 @@ src/
 1. Clone your repo and navigate inside:
 
    ```bash
-   git clone <https://github.com/sabbirhossainc/ai-studio-pollinations.git>
-   cd <ai-studio-pollinations>
+   git clone https://github.com/sabbirhossainc/ai-studio-pollinations.git
+   cd ai-studio-pollinations
    ```
 
 2. Install dependencies:
