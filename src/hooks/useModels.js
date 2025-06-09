@@ -13,7 +13,7 @@ const useModels = () => {
       setLoading((prev) => ({
         ...prev,
         state: true,
-        message: "Fetching models data...",
+        message: "Fetching models...",
       }));
 
       const response = await fetch(

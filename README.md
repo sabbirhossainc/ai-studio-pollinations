@@ -50,7 +50,7 @@ This project is a React application built using **Vite** and **JavaScript** (no 
 
 - Integrated **React Toastify** for responsive, visually appealing toast messages.
 - Automatically displays **error messages** and **notifications** based on model API responses.
-- Notifies users about image generation success, API errors, timeouts, and download actions.
+- Notifies users about image generation success, API errors, timeouts, and download actions (with file size).
 
 ### ✅ Image Loader and Error Handling
 

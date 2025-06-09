@@ -10,13 +10,35 @@ import {
 } from "../const";
 
 const SettingsPanel = () => {
-  const { models, error, settings, handleChange, handleClick } =
+  const { models, loading, error, settings, handleChange, handleClick } =
     useContext(PollinationsContext);
 
   if (error) {
     toast.error(error?.message, {
       toastId: error?.message,
     });
+  }
+
+  let content;
+
+  if (loading?.state) {
+    content = (
+      <option className="bg-zinc-900" value={loading.message}>
+        {loading.message}
+      </option>
+    );
+  }
+
+  if (!loading?.state && !error) {
+    content = models?.map((model, index) => (
+      <option
+        className="bg-zinc-900"
+        value={capitalizeFirstLetter(model)}
+        key={index}
+      >
+        {capitalizeFirstLetter(model)}
+      </option>
+    ));
   }
 
   return (
@@ -29,15 +51,7 @@ const SettingsPanel = () => {
         <div>
           <Label htmlFor="model" text="Model" />
           <select className="from-field" name="model" onChange={handleChange}>
-            {models?.map((model, index) => (
-              <option
-                className="bg-zinc-900"
-                value={capitalizeFirstLetter(model)}
-                key={index}
-              >
-                {capitalizeFirstLetter(model)}
-              </option>
-            ))}
+            {content}
           </select>
         </div>
 

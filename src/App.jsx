@@ -7,13 +7,13 @@ function App() {
     <PollinationsProvider>
       <Layout />
       <ToastContainer
+        theme="dark"
         position="bottom-right"
         autoClose={5000}
-        hideProgressBar={true}
-        newestOnTop={false}
-        closeOnClick={true}
+        hideProgressBar
+        newestOnTop
+        closeOnClick
         pauseOnHover
-        theme="dark"
         transition={Bounce}
       />
     </PollinationsProvider>

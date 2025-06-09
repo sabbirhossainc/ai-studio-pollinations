@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchWithTimeout, generateImageURL, sleep } from "../helpers";
+import { toast } from "react-toastify";
 
 const usePrompt = (settings) => {
   const [imagesData, setImagesData] = useState([]);
@@ -12,33 +13,38 @@ const usePrompt = (settings) => {
 
     const generateImages = async (url) => {
       for (let i = 0; i < maxImages; i++) {
-        if (isCancelled) break;
+        if (isCancelled || i === maxImages) break;
 
         const seed = Math.floor(Math.random() * 1000000);
         const urlWithNextSeed = url + `&seed=${seed}`;
         const prompt = decodeURIComponent(
           new URL(url).pathname.split("/prompt/").at(1)
         );
-        const id = i + 1;
+        const id = crypto.randomUUID();
         const alt = `generated-${prompt}-${id}`;
 
-        setImagesData((prev) => [
-          ...prev,
-          {
-            id,
-            image: "",
-            alt,
-            isLoading: true,
-            error: false,
-            errorMsz: "",
-            size: 0,
-          },
-        ]);
+        setImagesData((prev) => {
+          if (i <= maxImages) {
+            return [
+              ...prev,
+              {
+                id,
+                image: "",
+                alt,
+                isLoading: true,
+                error: false,
+                errorMsz: "",
+                size: 0,
+              },
+            ];
+          }
+          return [...prev];
+        });
 
         try {
           const response = await fetchWithTimeout(
             urlWithNextSeed,
-            import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL
+            Number(import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL)
           );
 
           if (!response.ok) {
@@ -51,29 +57,36 @@ const usePrompt = (settings) => {
 
           setImagesData((prev) => {
             const newData = [...prev];
-            newData[i] = {
-              id,
-              image: objectUrl,
-              alt,
-              isLoading: false,
-              error: false,
-              errorMsz: "",
-              size: blob.size,
-            };
+            if (i <= maxImages) {
+              newData[i] = {
+                id,
+                image: objectUrl,
+                alt,
+                isLoading: false,
+                error: false,
+                errorMsz: "",
+                size: blob.size,
+              };
+              return newData;
+            }
             return newData;
           });
+          toast.success("Successfully Generated!");
         } catch (error) {
           setImagesData((prev) => {
             const newData = [...prev];
-            newData[i] = {
-              id,
-              image: "",
-              alt,
-              isLoading: false,
-              error: true,
-              errorMsz: error.message,
-              size: 0,
-            };
+            if (i <= maxImages) {
+              newData[i] = {
+                id,
+                image: null,
+                alt,
+                isLoading: false,
+                error: true,
+                errorMsz: error.message,
+                size: 0,
+              };
+              return newData;
+            }
             return newData;
           });
         } finally {
