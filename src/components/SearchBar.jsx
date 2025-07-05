@@ -1,9 +1,9 @@
 import { useContext } from "react";
 import { ArrowIcon, SearchIcon } from "../utils/svgs";
-import { PollinationsContext } from "../contexts";
+import { PollinationsContext } from "../contexts"; 
 
 const SearchBar = () => {
-  const { text, setText, settings, setSettings } =
+  const { text, setText, settings, setSettings, handleGenerateImages } =
     useContext(PollinationsContext);
 
   const handleText = (e) => {
@@ -14,14 +14,19 @@ const SearchBar = () => {
   const handleKeyDown = (e) => {
     const value = e.target.value;
     if (e.key === "Enter" && value) {
+  
       setSettings({
         ...settings,
         prompt: value,
       });
+      handleGenerateImages(settings,value)
     }
   };
 
   const handleClick = () => {
+    // const value = e.target.value;
+    // console.log("🚀 ~ handleClick ~ value:", value)
+
     if (text) {
       setSettings({
         ...settings,

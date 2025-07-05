@@ -1,10 +1,11 @@
-import Logo from "../assets/logo.svg";
+// import Logo from "../assets/logo.svg";
 
 const Header = ({ setRoute, route }) => {
   return (
     <div className="flex items-center mb-12 justify-between">
       <div className="flex items-center">
-        <img src={Logo} className="h-10" />
+        {/* <img src={Logo} className="h-10" /> */}
+        AI Studio
       </div>
       <ul className="ml-4 text-sm text-zinc-400 flex gap-8">
         <button

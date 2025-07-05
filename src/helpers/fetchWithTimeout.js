@@ -1,6 +1,6 @@
-const fetchWithTimeout = (url, timeout = 10000) => {
+const fetchWithTimeout = (url, signal, timeout = 10000) => {
   return Promise.race([
-    fetch(url),
+    fetch(url, { signal }),
     new Promise((_, reject) =>
       setTimeout(() => reject(new Error("Unable to load!")), timeout)
     ),

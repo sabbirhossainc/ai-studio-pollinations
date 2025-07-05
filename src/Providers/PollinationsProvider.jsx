@@ -13,7 +13,8 @@ import { useEffect, useState } from "react";
 
 const PollinationsProvider = ({ children }) => {
   const data = useModels();
-  
+
+  const [imagesData, setImagesData] = useState([]);
   const [downloads, setDownloads] = useState([]);
   const [text, setText] = useState("");
   const [settings, setSettings] = useState({
@@ -121,7 +122,9 @@ const PollinationsProvider = ({ children }) => {
     }
   }
 
-  const { imagesData } = usePrompt(settings);
+  const { handleGenerateImages } = usePrompt(settings,setImagesData);
+  // console.log("🚀 ~ PollinationsProvider ~ imagesData:", imagesData)
+  // console.log("🚀 ~ PollinationsProvider ~ settings:", settings)
 
   const contextValue = {
     ...data,
@@ -130,6 +133,7 @@ const PollinationsProvider = ({ children }) => {
     setText,
     settings,
     setSettings,
+    handleGenerateImages,
     downloads,
     setDownloads,
     handleChange,

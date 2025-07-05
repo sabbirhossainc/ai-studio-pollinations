@@ -4,6 +4,7 @@ import ImageCard from "./ImageCard";
 
 const ImagePresets = ({ route }) => {
   const { imagesData, downloads } = useContext(PollinationsContext);
+  console.log("🚀 ~ ImagePresets ~ imagesData:", imagesData)
 
   return (
     <>
