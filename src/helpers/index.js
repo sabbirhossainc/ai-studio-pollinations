@@ -7,9 +7,11 @@ import addClasses from "./addClasses";
 import imgDownloader from "./imgDownloader";
 import sleep from "./sleep";
 import mergeDownloads from "./mergeDownloads";
+import fileExtension from "./fileExtension";
 import { loadDownloads, saveDownload, deleteDownload } from "./downloadStore";
 
 export {
+  fileExtension,
   mergeDownloads,
   loadDownloads,
   saveDownload,

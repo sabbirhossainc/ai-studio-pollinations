@@ -39,6 +39,7 @@ const toDownloadEntry = ({ id, alt, seed, size, savedAt }, blob) => ({
   seed,
   size,
   savedAt,
+  type: blob?.type ?? "", // the image's MIME type, used for the saved file's extension
   image: URL.createObjectURL(blob),
 });
 
