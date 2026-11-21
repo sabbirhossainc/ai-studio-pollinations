@@ -3,36 +3,20 @@ import { ArrowIcon, SearchIcon } from "../utils/svgs";
 import { PollinationsContext } from "../contexts"; 
 
 const SearchBar = () => {
-  const { text, setText, settings, setSettings, handleGenerateImages } =
+  const { text, setText, settings, handleGenerateImages } =
     useContext(PollinationsContext);
 
   const handleText = (e) => {
-    const value = e.target.value;
-    setText(value);
+    setText(e.target.value);
+  };
+
+  // Enter and the arrow button both submit; each submit cancels the batch in progress.
+  const submit = () => {
+    if (text) handleGenerateImages(settings, text);
   };
 
   const handleKeyDown = (e) => {
-    const value = e.target.value;
-    if (e.key === "Enter" && value) {
-  
-      setSettings({
-        ...settings,
-        prompt: value,
-      });
-      handleGenerateImages(settings,value)
-    }
-  };
-
-  const handleClick = () => {
-    // const value = e.target.value;
-    // console.log("🚀 ~ handleClick ~ value:", value)
-
-    if (text) {
-      setSettings({
-        ...settings,
-        prompt: text,
-      });
-    }
+    if (e.key === "Enter") submit();
   };
 
   return (
@@ -50,7 +34,7 @@ const SearchBar = () => {
           className="outline-none w-full py-4 px-2 bg-transparent text-white placeholder-zinc-400 text-lg"
         />
         <button
-          onClick={handleClick}
+          onClick={submit}
           className="bg-zinc-800 hover:bg-zinc-700 transition-colors p-4 mr-1 rounded-full"
         >
           <ArrowIcon />

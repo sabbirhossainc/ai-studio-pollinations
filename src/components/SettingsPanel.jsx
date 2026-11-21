@@ -31,11 +31,7 @@ const SettingsPanel = () => {
 
   if (!loading?.state && !error) {
     content = models?.map((model, index) => (
-      <option
-        className="bg-zinc-900"
-        value={capitalizeFirstLetter(model)}
-        key={index}
-      >
+      <option className="bg-zinc-900" value={model} key={index}>
         {capitalizeFirstLetter(model)}
       </option>
     ));
@@ -50,7 +46,12 @@ const SettingsPanel = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
           <Label htmlFor="model" text="Model" />
-          <select className="from-field" name="model" onChange={handleChange}>
+          <select
+            className="from-field"
+            name="model"
+            value={settings.model}
+            onChange={handleChange}
+          >
             {content}
           </select>
         </div>
@@ -58,10 +59,14 @@ const SettingsPanel = () => {
         <div>
           <Label htmlFor="seed" text="Seed (for reproducible results)" />
           <input
-            type="number"
-            disabled={true}
+            type="text"
+            inputMode="numeric"
+            id="seed"
+            name="seed"
+            value={settings.seed}
             className="from-field"
             placeholder="Random"
+            onChange={handleChange}
           />
         </div>
 

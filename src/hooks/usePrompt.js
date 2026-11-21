@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 
 const MAX_IMAGES = 9;
 const WAIT_BETWEEN_IMAGES_MS = 5000;
+const RANDOM_SEED_LIMIT = 1000000; // random base seeds are 0..999999
 const REQUEST_TIMEOUT_MS =
   Number(import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL) || 10000;
 const API_KEY = import.meta.env.VITE_POLLINATIONS_API_KEY?.trim();
@@ -38,10 +39,17 @@ const usePrompt = (setImagesData, downloadsRef) => {
   const runBatch = async (args, batch) => {
     const { signal } = batch.controller;
 
+    // One base per batch: the Seed field, or a random base when it is empty. Image i uses base + i.
+    const baseSeed =
+      args.seed === "" || args.seed == null
+        ? Math.floor(Math.random() * RANDOM_SEED_LIMIT)
+        : Number(args.seed);
+
     for (let i = 0; i < MAX_IMAGES; i++) {
       if (signal.aborted) return;
 
-      const url = generateImageURL(args);
+      const seed = baseSeed + i;
+      const url = generateImageURL({ ...args, seed });
       if (!url) return;
 
       const id = crypto.randomUUID();
@@ -55,6 +63,7 @@ const usePrompt = (setImagesData, downloadsRef) => {
         ...prev,
         {
           id,
+          seed,
           image: "",
           alt,
           isLoading: true,

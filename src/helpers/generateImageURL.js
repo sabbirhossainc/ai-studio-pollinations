@@ -1,6 +1,5 @@
-const generateImageURL = ({ prompt, model, width, height }) => {
+const generateImageURL = ({ prompt, model, width, height, seed }) => {
   const encodedPrompt = encodeURIComponent(prompt);
-  const seed = Math.floor(Math.random() * 1000000);
   const params = new URLSearchParams({
     model,
     width,

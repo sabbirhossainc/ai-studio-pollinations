@@ -11,6 +11,9 @@ import {
 } from "../const";
 import { useEffect, useRef, useState } from "react";
 
+// Seed input: empty (random) or a whole number of up to 9 digits.
+export const SEED_PATTERN = /^\d{0,9}$/;
+
 const PollinationsProvider = ({ children }) => {
   const data = useModels();
 
@@ -18,10 +21,10 @@ const PollinationsProvider = ({ children }) => {
   const [downloads, setDownloads] = useState([]);
   const [text, setText] = useState("");
   const [settings, setSettings] = useState({
-    prompt: "",
     model: "",
     width: "1024",
     height: "1024",
+    seed: "",
     ratio: null,
   });
 
@@ -38,8 +41,7 @@ const PollinationsProvider = ({ children }) => {
       const ratio = getResolutionName(resolution);
       setSettings({
         ...settings,
-        prompt: "",
-        [name]: value.toLowerCase(),
+        [name]: value,
         ratio,
       });
     }
@@ -49,8 +51,7 @@ const PollinationsProvider = ({ children }) => {
       const ratio = getResolutionName(resolution);
       setSettings({
         ...settings,
-        prompt: "",
-        [name]: value.toLowerCase(),
+        [name]: value,
         ratio,
       });
     }
@@ -68,11 +69,17 @@ const PollinationsProvider = ({ children }) => {
         setRatio(name, value);
         break;
 
+      case "seed":
+        // Empty (random) or a whole number of up to 9 digits; any other input is ignored.
+        if (SEED_PATTERN.test(value)) {
+          setSettings({ ...settings, seed: value });
+        }
+        break;
+
       default:
         setSettings({
           ...settings,
-          prompt: "",
-          [name]: value.toLowerCase(),
+          [name]: value,
         });
         break;
     }
@@ -83,7 +90,6 @@ const PollinationsProvider = ({ children }) => {
       case TRUE_SQUARE:
         setSettings({
           ...settings,
-          prompt: "",
           width: "1080",
           height: "1080",
           ratio,
@@ -92,7 +98,6 @@ const PollinationsProvider = ({ children }) => {
       case STANDARD_WIDESCREEN:
         setSettings({
           ...settings,
-          prompt: "",
           width: "1920",
           height: "1080",
           ratio,
@@ -101,7 +106,6 @@ const PollinationsProvider = ({ children }) => {
       case SUPER_ULTRAWIDE:
         setSettings({
           ...settings,
-          prompt: "",
           width: "4300",
           height: "1000",
           ratio,
@@ -110,7 +114,6 @@ const PollinationsProvider = ({ children }) => {
       case WIDE_FORMAT:
         setSettings({
           ...settings,
-          prompt: "",
           width: "2880",
           height: "900",
           ratio,
