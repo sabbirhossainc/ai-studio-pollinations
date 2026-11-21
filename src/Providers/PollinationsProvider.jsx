@@ -1,5 +1,6 @@
 import { PollinationsContext } from "../contexts";
-import { useModels, usePrompt } from "../hooks";
+import { useMediaPage, useModels, usePrompt } from "../hooks";
+import { AUDIO_PAGE, TEXT_PAGE } from "./mediaPages";
 
 import {
   deleteDownload,
@@ -12,11 +13,8 @@ import {
 } from "../helpers";
 import { toast } from "react-toastify";
 
-import { ASPECT_PRESETS } from "../const";
+import { ASPECT_PRESETS, SEED_PATTERN } from "../const";
 import { useEffect, useState } from "react";
-
-// Seed input: empty (random) or a whole number of up to 9 digits.
-export const SEED_PATTERN = /^\d{0,9}$/;
 
 // Shown once per session when the browser can't keep downloads (blocked storage, private mode, full disk).
 let warnedNotKept = false;
@@ -29,18 +27,43 @@ const warnNotKept = () => {
 };
 
 // A downloads entry has its own object URL, separate from the result card it came from.
-const toDownloadEntry = ({ id, alt, seed, size, savedAt }, blob) => ({
-  id,
-  alt,
-  seed,
-  size,
-  savedAt,
-  type: blob?.type ?? "", // the image's MIME type, used for the saved file's extension
-  image: URL.createObjectURL(blob),
-});
+// Records saved before audio and text existed have no `kind`: they are images.
+// Text entries keep the answer itself (`text`) and need no object URL.
+const toDownloadEntry = (
+  { id, kind = "image", alt, seed, size, savedAt, voice, text },
+  blob
+) => {
+  const entry = {
+    id,
+    kind,
+    alt,
+    seed,
+    size,
+    savedAt,
+    type: blob?.type ?? "", // the item's MIME type, used for the saved file's extension
+  };
+
+  if (kind === "text") return { ...entry, text: text ?? "" };
+  if (kind === "audio") return { ...entry, voice, audio: URL.createObjectURL(blob) };
+  return { ...entry, image: URL.createObjectURL(blob) };
+};
+
+// Image and audio entries own an object URL; text entries have none.
+const revokeEntryUrl = (entry) => {
+  const url = entry?.image ?? entry?.audio;
+  if (url) URL.revokeObjectURL(url);
+};
+
+// Text records keep only the blob, so their answer is read back from it.
+const recordToEntry = async (record) => {
+  const text = record.kind === "text" ? await record.blob.text() : undefined;
+  return toDownloadEntry({ ...record, text }, record.blob);
+};
 
 const PollinationsProvider = ({ children }) => {
   const data = useModels();
+  const audioPage = useMediaPage(AUDIO_PAGE);
+  const textPage = useMediaPage(TEXT_PAGE);
 
   const [imagesData, setImagesData] = useState([]);
   const [downloads, setDownloads] = useState([]);
@@ -136,9 +159,12 @@ const PollinationsProvider = ({ children }) => {
     let cancelled = false;
 
     loadDownloads()
-      .then((records) => {
-        if (cancelled) return;
-        const saved = records.map((record) => toDownloadEntry(record, record.blob));
+      .then((records) => Promise.all(records.map(recordToEntry)))
+      .then((saved) => {
+        if (cancelled) {
+          saved.forEach(revokeEntryUrl);
+          return;
+        }
         setDownloads((current) => mergeDownloads(saved, current));
       })
       .catch(() => {
@@ -158,15 +184,17 @@ const PollinationsProvider = ({ children }) => {
       current.some((d) => d.id === entry.id) ? current : [...current, entry]
     );
 
-    const { id, alt, seed, size, savedAt } = entry;
-    saveDownload({ id, blob: item.blob, alt, seed, size, savedAt }).catch(warnNotKept);
+    const { id, kind, alt, seed, size, savedAt, voice } = entry;
+    saveDownload({ id, kind, blob: item.blob, alt, seed, size, savedAt, voice }).catch(
+      warnNotKept
+    );
   }
 
   function removeDownload(id) {
     const entry = downloads.find((d) => d.id === id);
     if (!entry) return;
 
-    URL.revokeObjectURL(entry.image);
+    revokeEntryUrl(entry);
     setDownloads((current) => current.filter((d) => d.id !== id));
     toast.success("Removed from Downloaded", { toastId: `removed-${id}` });
 
@@ -185,6 +213,8 @@ const PollinationsProvider = ({ children }) => {
 
   const contextValue = {
     ...data,
+    audioPage, // Create Audio page state (see useMediaPage)
+    textPage, // Create Text page state
     imagesData,
     text,
     setText,

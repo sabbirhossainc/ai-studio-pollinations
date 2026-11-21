@@ -1,5 +1,13 @@
 // import Logo from "../assets/logo.svg";
 
+// Header buttons, in order: the three create pages, then Downloaded.
+const PAGES = [
+  { route: "create", label: "Create Image" },
+  { route: "audio", label: "Create Audio" },
+  { route: "text", label: "Create Text" },
+  { route: "download", label: "Downloaded" },
+];
+
 const Header = ({ setRoute, route }) => {
   return (
     <div className="flex items-center mb-12 justify-between">
@@ -8,22 +16,17 @@ const Header = ({ setRoute, route }) => {
         AI Studio
       </div>
       <ul className="ml-4 text-sm text-zinc-400 flex gap-8">
-        <button
-          onClick={() => setRoute("create")}
-          className={`hover:text-zinc-200 ${
-            route === "create" && "font-medium text-zinc-200"
-          } cursor-pointer transition-all`}
-        >
-          Create Image
-        </button>
-        <button
-          onClick={() => setRoute("download")}
-          className={`hover:text-zinc-200 ${
-            route === "download" && "font-medium text-zinc-200"
-          } cursor-pointer transition-all`}
-        >
-          Downloaded
-        </button>
+        {PAGES.map((page) => (
+          <button
+            key={page.route}
+            onClick={() => setRoute(page.route)}
+            className={`hover:text-zinc-200 ${
+              route === page.route && "font-medium text-zinc-200"
+            } cursor-pointer transition-all`}
+          >
+            {page.label}
+          </button>
+        ))}
       </ul>
     </div>
   );
