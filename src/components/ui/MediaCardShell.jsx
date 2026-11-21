@@ -65,7 +65,7 @@ const MediaCardShell = ({ item, onRemove, children, contentClass = boxStyle, cla
   return (
     <div
       className={addClasses(
-        "image-card rounded-xl overflow-hidden cursor-pointer relative",
+        "image-card rounded-lg overflow-hidden cursor-pointer relative",
         className
       )}
     >

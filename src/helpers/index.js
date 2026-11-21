@@ -15,6 +15,8 @@ import { toPrice, pickDefaultModel, defaultVoice } from "./defaultModel";
 import keepRatio from "./keepRatio";
 import { SIZE_MIN, SIZE_MAX, sizeError } from "./validateSize";
 import { loadDownloads, saveDownload, deleteDownload } from "./downloadStore";
+import addToHistory, { HISTORY_LIMIT } from "./addToHistory";
+import { loadPromptHistory, savePromptHistory } from "./promptHistoryStore";
 
 export {
   SIZE_MIN,
@@ -30,6 +32,10 @@ export {
   loadDownloads,
   saveDownload,
   deleteDownload,
+  addToHistory,
+  HISTORY_LIMIT,
+  loadPromptHistory,
+  savePromptHistory,
   capitalizeFirstLetter,
   formatResolution,
   getResolutionName,

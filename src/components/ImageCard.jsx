@@ -57,7 +57,7 @@ const ImageCard = ({ item, onRemove }) => {
   }
 
   return (
-    <div className="image-card rounded-xl overflow-hidden cursor-pointer relative">
+    <div className="image-card rounded-lg overflow-hidden cursor-pointer relative">
       {item?.seed != null && (
         <span className="absolute top-2 left-2 z-10 rounded bg-black/60 px-2 py-0.5 text-xs text-zinc-200">
           Seed {item.seed}

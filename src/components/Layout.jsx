@@ -27,11 +27,20 @@ const Layout = () => {
     <>
       <Header setRoute={setRoute} route={route} />
       <Glow />
-      <main className="relative z-10">
+      <main className={`relative z-10 flex flex-1 flex-col ${kind ? "" : "pb-8"}`}>
         <WelcomeMessage route={route} />
-        {kind && <SearchBar kind={kind} key={kind} />}
-        {kind && <Panel />}
         <ImagePresets route={route} kind={kind} />
+        {/* Chat-style: settings and the prompt bar start from the bottom of the window,
+            and the prompt bar stays docked there while the results scroll. */}
+        {kind && (
+          <div className="mt-auto pt-6">
+            <Panel />
+            {/* The panel's mb-4 is the only gap above the bar, and pb-4 matches it below. */}
+            <div className="sticky bottom-0 z-20 -mx-4 px-4 pb-4">
+              <SearchBar kind={kind} key={kind} />
+            </div>
+          </div>
+        )}
       </main>
     </>
   );
