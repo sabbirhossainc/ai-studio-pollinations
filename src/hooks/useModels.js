@@ -17,7 +17,7 @@ const useModels = () => {
       }));
 
       const response = await fetch(
-        `${import.meta.env.VITE_POLLINATIONS_BASE_URL}/models`
+        `${import.meta.env.VITE_POLLINATIONS_BASE_URL}/image/models`
       );
 
       if (!response.ok) {
@@ -27,7 +27,12 @@ const useModels = () => {
 
       const modelData = await response.json();
 
-      setModels(modelData);
+      // The list mixes image and video models; keep image models that don't need a paid balance.
+      const imageModels = modelData
+        .filter((model) => model?.category === "image" && !model?.paid_only)
+        .map((model) => model.name);
+
+      setModels(imageModels);
     } catch (error) {
       setError(error);
     } finally {

@@ -1,141 +1,123 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { fetchWithTimeout, generateImageURL, sleep } from "../helpers";
 import { toast } from "react-toastify";
 
-const usePrompt = (settings, setImagesData) => {
-  const tokenRef = useRef(null);
-  // const url = useMemo(() => generateImageURL(settings), [settings]);
-  // console.log("🚀 ~ usePrompt ~ url:", url)
+const MAX_IMAGES = 9;
+const WAIT_BETWEEN_IMAGES_MS = 5000;
+const REQUEST_TIMEOUT_MS =
+  Number(import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL) || 10000;
+const API_KEY = import.meta.env.VITE_POLLINATIONS_API_KEY?.trim();
+const AUTH_HEADERS = API_KEY ? { Authorization: `Bearer ${API_KEY}` } : undefined;
 
-  // useEffect(() => {
-  // let isCancelled = false;
+// Pollinations errors are JSON: { status, success: false, error: { code, message } }.
+const readErrorMessage = async (response) => {
+  try {
+    const body = await response.json();
+    return body?.error?.message || `Failed to load! (HTTP ${response.status})`;
+  } catch {
+    return `Failed to load! (HTTP ${response.status})`;
+  }
+};
 
-  const maxImages = 9;
+// Revoke a batch's object URLs, except those still shown on the Downloaded page.
+const releaseObjectUrls = (batch, downloads) => {
+  batch.objectUrls.forEach((objectUrl, id) => {
+    const isDownloaded = downloads?.some((item) => item?.id === id);
+    if (!isDownloaded) URL.revokeObjectURL(objectUrl);
+  });
+};
 
-  const generateImages = async (args) => {
-    setImagesData([]);
-    tokenRef.current = args.token;
+const usePrompt = (setImagesData, downloadsRef) => {
+  // The current batch: { controller: AbortController, objectUrls: Map<id, url> }
+  const batchRef = useRef(null);
 
-    for (let i = 0; i < maxImages; i++) {
-      // console.log("🚀 ~ generateImages ~ args:", args);
+  useEffect(() => {
+    return () => batchRef.current?.controller.abort();
+  }, []);
+
+  const runBatch = async (args, batch) => {
+    const { signal } = batch.controller;
+
+    for (let i = 0; i < MAX_IMAGES; i++) {
+      if (signal.aborted) return;
+
       const url = generateImageURL(args);
+      if (!url) return;
 
-      // console.log("🚀 ~ generateImages ~ url:", url);
-      if (!url || i === maxImages || args.isNewToken) break;
-
-      // const urlWithNextSeed = url + `&seed=${seed}`;
-      // const prompt = decodeURIComponent(
-      //   new URL(url).pathname.split("/prompt/").at(1)
-      // );
       const id = crypto.randomUUID();
       const alt = `generated-${args.prompt}-${id}`;
-
-      if (i <= maxImages && !args.isNewToken) {
-        setImagesData((prev) => {
-          return [
-            ...prev,
-            {
-              id,
-              image: "",
-              alt,
-              isLoading: true,
-              error: false,
-              errorMsz: "",
-              size: 0,
-            },
-          ];
-        });
-      }
-
-      try {
-        const response = await fetchWithTimeout(
-          url,
-          Number(import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL)
+      const updateImage = (fields) =>
+        setImagesData((prev) =>
+          prev.map((item) => (item.id === id ? { ...item, ...fields } : item))
         );
 
+      setImagesData((prev) => [
+        ...prev,
+        {
+          id,
+          image: "",
+          alt,
+          isLoading: true,
+          error: false,
+          errorMsz: "",
+          size: 0,
+        },
+      ]);
+
+      try {
+        const response = await fetchWithTimeout(url, {
+          signal,
+          timeout: REQUEST_TIMEOUT_MS,
+          headers: AUTH_HEADERS,
+        });
+        if (signal.aborted) return;
+
         if (!response.ok) {
-          const errorMessage = `Failed to load!`;
-          throw new Error(errorMessage);
+          const message = await readErrorMessage(response);
+          if (signal.aborted) return;
+          throw new Error(message);
         }
 
         const blob = await response.blob();
+        if (signal.aborted) return;
+
         const objectUrl = URL.createObjectURL(blob);
+        batch.objectUrls.set(id, objectUrl);
 
-        if (i <= maxImages && !args.isNewToken) {
-          setImagesData((prev) => {
-            const newData = [...prev];
-            newData[i] = {
-              id,
-              image: objectUrl,
-              alt,
-              isLoading: false,
-              error: false,
-              errorMsz: "",
-              size: blob.size,
-            };
-            return newData;
-          });
-        }
-
+        updateImage({ image: objectUrl, isLoading: false, size: blob.size });
         toast.success("Successfully Generated!");
       } catch (error) {
-        if (i <= maxImages && !args.isNewToken) {
-          setImagesData((prev) => {
-            const newData = [...prev];
-            if (i <= maxImages && !args.isNewToken) {
-              newData[i] = {
-                id,
-                image: null,
-                alt,
-                isLoading: false,
-                error: true,
-                errorMsz: error.message,
-                size: 0,
-              };
-              return newData;
-            }
-          });
-        }
-      } finally {
-        if (!args.isNewToken) await sleep(5000); // Wait 5s before next
+        // Cancelled by a newer prompt: end silently.
+        if (signal.aborted) return;
+
+        const timedOut =
+          error?.name === "TimeoutError" || error?.name === "AbortError";
+
+        updateImage({
+          image: null,
+          isLoading: false,
+          error: true,
+          errorMsz: timedOut ? "Unable to load!" : error.message,
+        });
       }
+
+      if (i < MAX_IMAGES - 1) await sleep(WAIT_BETWEEN_IMAGES_MS, signal);
     }
   };
 
-  //   if (imageUrl) {
-  //     isCancelled = false;
-  //     setImagesData([]);
-  //     generateImages(imageUrl);
-  //   } else {
-  //     isCancelled = true;
-  //     setImagesData([]);
-  //   }
+  // Every call cancels the batch in progress (if any) and starts a new one.
+  const handleGenerateImages = (args, prompt) => {
+    const previous = batchRef.current;
+    if (previous) {
+      previous.controller.abort();
+      releaseObjectUrls(previous, downloadsRef?.current);
+    }
 
-  //   return () => {
-  //     isCancelled = true;
-  //   };
-  // }, [imageUrl]);
+    const batch = { controller: new AbortController(), objectUrls: new Map() };
+    batchRef.current = batch;
+    setImagesData([]);
 
-  // useEffect(() => {
-  //   isCancelled = true;
-  // }, [settings.prompt])
-
-  const handleGenerateImages = async (args, value) => {
-    const genarateToken = crypto.randomUUID();
-
-    const isNewToken =
-      tokenRef.current === null || tokenRef.current === genarateToken
-        ? false
-        : tokenRef.current !== genarateToken;
-
-    await generateImages({
-      ...args,
-      prompt: value,
-      token: genarateToken,
-      isNewToken,
-    });
-
-    tokenRef.current = null;
+    return runBatch({ ...args, prompt }, batch);
   };
 
   return { handleGenerateImages };

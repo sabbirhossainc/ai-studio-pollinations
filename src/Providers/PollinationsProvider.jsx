@@ -9,7 +9,7 @@ import {
   TRUE_SQUARE,
   WIDE_FORMAT,
 } from "../const";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const PollinationsProvider = ({ children }) => {
   const data = useModels();
@@ -122,7 +122,13 @@ const PollinationsProvider = ({ children }) => {
     }
   }
 
-  const { handleGenerateImages } = usePrompt(settings,setImagesData);
+  // Read by usePrompt when releasing object URLs, so it always sees the latest downloads.
+  const downloadsRef = useRef(downloads);
+  useEffect(() => {
+    downloadsRef.current = downloads;
+  }, [downloads]);
+
+  const { handleGenerateImages } = usePrompt(setImagesData, downloadsRef);
   // console.log("🚀 ~ PollinationsProvider ~ imagesData:", imagesData)
   // console.log("🚀 ~ PollinationsProvider ~ settings:", settings)
 
