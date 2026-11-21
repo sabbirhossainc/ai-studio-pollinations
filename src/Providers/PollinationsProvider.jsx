@@ -31,7 +31,7 @@ const PollinationsProvider = ({ children }) => {
   useEffect(() => {
     setSettings((prev) => ({
       ...prev,
-      model: data?.models?.at(0) ?? "",
+      model: data?.models?.at(0)?.name ?? "",
     }));
   }, [data.models]);
 

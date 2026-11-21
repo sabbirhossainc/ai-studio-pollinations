@@ -28,9 +28,10 @@ const useModels = () => {
       const modelData = await response.json();
 
       // The list mixes image and video models; keep image models that don't need a paid balance.
+      // `name` is sent to the API; `title` is shown in the dropdown.
       const imageModels = modelData
         .filter((model) => model?.category === "image" && !model?.paid_only)
-        .map((model) => model.name);
+        .map((model) => ({ name: model.name, title: model.title || model.name }));
 
       setModels(imageModels);
     } catch (error) {

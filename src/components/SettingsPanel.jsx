@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import { PollinationsContext } from "../contexts";
-import { capitalizeFirstLetter } from "../helpers";
 import { toast } from "react-toastify";
 import {
   STANDARD_WIDESCREEN,
@@ -30,9 +29,10 @@ const SettingsPanel = () => {
   }
 
   if (!loading?.state && !error) {
-    content = models?.map((model, index) => (
-      <option className="bg-zinc-900" value={model} key={index}>
-        {capitalizeFirstLetter(model)}
+    // Shown by title, sent by name.
+    content = models?.map((model) => (
+      <option className="bg-zinc-900" value={model.name} key={model.name}>
+        {model.title}
       </option>
     ));
   }
