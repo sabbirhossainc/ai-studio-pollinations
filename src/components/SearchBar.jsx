@@ -1,16 +1,23 @@
 import { useContext } from "react";
-import { ArrowIcon, SearchIcon } from "../utils/svgs";
-import { PollinationsContext } from "../contexts"; 
+import { ArrowIcon, SearchIcon, StopIcon } from "../utils/svgs";
+import { PollinationsContext } from "../contexts";
 
 const SearchBar = () => {
-  const { text, setText, settings, handleGenerateImages } =
-    useContext(PollinationsContext);
+  const {
+    text,
+    setText,
+    settings,
+    handleGenerateImages,
+    isGenerating,
+    stopGeneration,
+  } = useContext(PollinationsContext);
 
   const handleText = (e) => {
     setText(e.target.value);
   };
 
-  // Enter and the arrow button both submit; each submit cancels the batch in progress.
+  // Enter submits, cancelling the batch in progress. The button submits when idle
+  // and stops the running batch (keeping its images) while generating.
   const submit = () => {
     if (text) handleGenerateImages(settings, text);
   };
@@ -34,14 +41,15 @@ const SearchBar = () => {
           className="outline-none w-full py-4 px-2 bg-transparent text-white placeholder-zinc-400 text-lg"
         />
         <button
-          onClick={submit}
+          onClick={isGenerating ? stopGeneration : submit}
+          aria-label={isGenerating ? "Stop generating" : "Generate images"}
           className={`${
-            text.trim().length > 0
+            isGenerating || text.trim().length > 0
               ? "bg-purple-600 hover:bg-purple-500"
               : "bg-zinc-800 hover:bg-zinc-700"
           } transition-colors p-4 mr-1 rounded-full`}
         >
-          <ArrowIcon />
+          {isGenerating ? <StopIcon /> : <ArrowIcon />}
         </button>
       </div>
     </div>

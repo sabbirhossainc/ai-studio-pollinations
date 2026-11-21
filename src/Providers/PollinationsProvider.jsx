@@ -178,7 +178,8 @@ const PollinationsProvider = ({ children }) => {
     });
   }
 
-  const { handleGenerateImages } = usePrompt(setImagesData);
+  const { handleGenerateImages, isGenerating, stopGeneration } =
+    usePrompt(setImagesData);
   // console.log("🚀 ~ PollinationsProvider ~ imagesData:", imagesData)
   // console.log("🚀 ~ PollinationsProvider ~ settings:", settings)
 
@@ -190,6 +191,8 @@ const PollinationsProvider = ({ children }) => {
     settings,
     setSettings,
     handleGenerateImages,
+    isGenerating,
+    stopGeneration,
     downloads,
     addDownload,
     removeDownload,

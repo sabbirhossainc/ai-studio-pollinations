@@ -50,6 +50,14 @@ export const ArrowIcon = () => {
   );
 };
 
+export const StopIcon = () => {
+  return (
+    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+      <rect x="5" y="5" width="10" height="10" rx="2" />
+    </svg>
+  );
+};
+
 export const Loader = () => {
   return (
     <svg

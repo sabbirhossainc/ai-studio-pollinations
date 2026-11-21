@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   SIZE_MAX,
   SIZE_MIN,
@@ -39,6 +39,8 @@ const releaseObjectUrls = (batch) => {
 const usePrompt = (setImagesData) => {
   // The current batch: { controller: AbortController, objectUrls: Map<id, url> }
   const batchRef = useRef(null);
+  // True from a batch's start until it is stopped or has requested all its images.
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     return () => batchRef.current?.controller.abort();
@@ -105,7 +107,7 @@ const usePrompt = (setImagesData) => {
         updateImage({ image: objectUrl, blob, isLoading: false, size: blob.size });
         toast.success("Successfully Generated!");
       } catch (error) {
-        // Cancelled by a newer prompt: end silently.
+        // Cancelled by a newer prompt or Stop: end silently.
         if (signal.aborted) return;
 
         const timedOut =
@@ -144,11 +146,27 @@ const usePrompt = (setImagesData) => {
     const batch = { controller: new AbortController(), objectUrls: new Map() };
     batchRef.current = batch;
     setImagesData([]);
+    setIsGenerating(true);
 
-    return runBatch({ ...args, prompt }, batch);
+    return runBatch({ ...args, prompt }, batch).finally(() => {
+      // An older batch ending late must not reset a newer batch's state.
+      if (batchRef.current === batch) setIsGenerating(false);
+    });
   };
 
-  return { handleGenerateImages };
+  // Ends the running batch but keeps its loaded and failed cards. The batch stays in
+  // batchRef so the next batch releases its object URLs, as when a prompt replaces it.
+  const stopGeneration = () => {
+    const batch = batchRef.current;
+    if (!batch || batch.controller.signal.aborted) return;
+
+    batch.controller.abort();
+    // The loop ends silently on abort, so the card still loading is removed here.
+    setImagesData((prev) => prev.filter((item) => !item.isLoading));
+    setIsGenerating(false);
+  };
+
+  return { handleGenerateImages, isGenerating, stopGeneration };
 };
 
 export default usePrompt;
