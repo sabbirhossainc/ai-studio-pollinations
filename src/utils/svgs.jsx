@@ -19,20 +19,19 @@ export const DownloadIcon = () => {
   );
 };
 
-export const SearchIcon = () => {
+// Small chevrons for the prompt bar's "Previous prompt" / "Next prompt" buttons.
+export const ChevronUpIcon = () => {
   return (
-    <svg
-      className="w-5 h-5 text-zinc-400"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-      ></path>
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="m18 15-6-6-6 6" />
+    </svg>
+  );
+};
+
+export const ChevronDownIcon = () => {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
     </svg>
   );
 };

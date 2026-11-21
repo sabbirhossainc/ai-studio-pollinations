@@ -11,7 +11,7 @@ const PAGES = [
 const Header = ({ setRoute, route }) => {
   return (
     <div className="flex items-center mb-12 justify-between">
-      <div className="flex items-center">
+      <div className="flex items-center underline decoration-2 decoration-zinc-200 underline-offset-2 text-lg font-medium text-zinc-200">
         {/* <img src={Logo} className="h-10" /> */}
         AI Studio
       </div>

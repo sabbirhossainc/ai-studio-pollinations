@@ -7,7 +7,7 @@ const TextSettingsPanel = () => {
   const { models, loading, error, settings, handleChange } = useCreatePage("text");
 
   return (
-    <div className="border border-zinc-700/70 mb-6 rounded-lg p-4">
+    <div className="border border-zinc-700/70 mb-4 rounded-lg p-4">
       <div className="flex items-center justify-between mb-4">
         <h4 className="font-medium">Advanced Settings</h4>
       </div>
