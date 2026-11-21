@@ -1,24 +1,17 @@
 import { useContext } from "react";
 import { PollinationsContext } from "../contexts";
-import { toast } from "react-toastify";
-import {
-  STANDARD_WIDESCREEN,
-  SUPER_ULTRAWIDE,
-  TRUE_SQUARE,
-  WIDE_FORMAT,
-} from "../const";
+import { ASPECT_PRESETS } from "../const";
+import { sizeError } from "../helpers";
 
 const SettingsPanel = () => {
   const { models, loading, error, settings, handleChange, handleClick } =
     useContext(PollinationsContext);
 
-  if (error) {
-    toast.error(error?.message, {
-      toastId: error?.message,
-    });
-  }
-
+  // The model-list failure notification is raised by useModels when the load fails.
   let content;
+
+  const widthError = sizeError("width", settings.width);
+  const heightError = sizeError("height", settings.height);
 
   if (loading?.state) {
     content = (
@@ -70,51 +63,48 @@ const SettingsPanel = () => {
           />
         </div>
 
-        <div>
-          <Label htmlFor="width" text="Width" />
-          <input
-            type="number"
-            name="width"
-            value={settings.width}
-            className="from-field"
-            onChange={handleChange}
-          />
-        </div>
+        {/* Width and Height share one column of the panel. */}
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label htmlFor="width" text="Width" />
+            <input
+              type="number"
+              id="width"
+              name="width"
+              value={settings.width}
+              className="from-field"
+              aria-invalid={widthError ? "true" : undefined}
+              onChange={handleChange}
+            />
+            <FieldError text={widthError} />
+          </div>
 
-        <div>
-          <Label htmlFor="height" text="Height" />
-          <input
-            type="number"
-            name="height"
-            value={settings.height}
-            className="from-field"
-            onChange={handleChange}
-          />
+          <div>
+            <Label htmlFor="height" text="Height" />
+            <input
+              type="number"
+              id="height"
+              name="height"
+              value={settings.height}
+              className="from-field"
+              aria-invalid={heightError ? "true" : undefined}
+              onChange={handleChange}
+            />
+            <FieldError text={heightError} />
+          </div>
         </div>
 
         <div>
           <Label text="Aspect Ratio Presets" />
           <div className="flex flex-wrap gap-2">
-            <AspectBtn
-              text={TRUE_SQUARE}
-              onClick={() => handleClick(TRUE_SQUARE)}
-              selected={settings.ratio === TRUE_SQUARE}
-            />
-            <AspectBtn
-              text={STANDARD_WIDESCREEN}
-              onClick={() => handleClick(STANDARD_WIDESCREEN)}
-              selected={settings.ratio === STANDARD_WIDESCREEN}
-            />
-            <AspectBtn
-              text={SUPER_ULTRAWIDE}
-              onClick={() => handleClick(SUPER_ULTRAWIDE)}
-              selected={settings.ratio === SUPER_ULTRAWIDE}
-            />
-            <AspectBtn
-              text={WIDE_FORMAT}
-              onClick={() => handleClick(WIDE_FORMAT)}
-              selected={settings.ratio === WIDE_FORMAT}
-            />
+            {ASPECT_PRESETS.map((preset) => (
+              <AspectBtn
+                key={preset.label}
+                text={preset.label}
+                onClick={() => handleClick(preset.label)}
+                selected={settings.ratio === preset.label}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -131,6 +121,14 @@ const Label = (props) => {
     </label>
   );
 };
+
+// Shown below Width or Height when the typed value is outside the limits.
+const FieldError = ({ text }) =>
+  text ? (
+    <p role="alert" className="mt-1 text-xs text-red-400">
+      {text}
+    </p>
+  ) : null;
 
 const AspectBtn = (props) => {
   return (

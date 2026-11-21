@@ -1,9 +1,19 @@
 import { useEffect, useRef } from "react";
-import { fetchWithTimeout, generateImageURL, sleep } from "../helpers";
+import {
+  SIZE_MAX,
+  SIZE_MIN,
+  fetchWithTimeout,
+  generateImageURL,
+  sizeError,
+  sleep,
+} from "../helpers";
 import { toast } from "react-toastify";
 
 const MAX_IMAGES = 9;
 const WAIT_BETWEEN_IMAGES_MS = 5000;
+const NO_MODEL_MESSAGE =
+  "No model available. The model list didn't load, so reload the page to try again.";
+const INVALID_SIZE_MESSAGE = `Fix Width and Height (${SIZE_MIN}–${SIZE_MAX}) before generating.`;
 const RANDOM_SEED_LIMIT = 1000000; // random base seeds are 0..999999
 const REQUEST_TIMEOUT_MS =
   Number(import.meta.env.VITE_POLLINATIONS_TIMEOUT_INTERVAL) || 10000;
@@ -113,8 +123,18 @@ const usePrompt = (setImagesData) => {
     }
   };
 
-  // Every call cancels the batch in progress (if any) and starts a new one.
+  // Every call cancels the batch in progress (if any) and starts a new one,
+  // unless the settings can't be submitted: then nothing on screen changes.
   const handleGenerateImages = (args, prompt) => {
+    if (!args?.model) {
+      toast.error(NO_MODEL_MESSAGE, { toastId: "no-model" });
+      return;
+    }
+    if (sizeError("width", args.width) || sizeError("height", args.height)) {
+      toast.error(INVALID_SIZE_MESSAGE, { toastId: "invalid-size" });
+      return;
+    }
+
     const previous = batchRef.current;
     if (previous) {
       previous.controller.abort();

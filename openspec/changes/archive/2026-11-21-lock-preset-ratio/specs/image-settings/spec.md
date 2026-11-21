@@ -1,0 +1,86 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Width and height
+The panel SHALL show editable Width and Height number inputs side by side in one column, both 1024 when the app starts. Each SHALL accept a whole number from 64 to 2048, and the values the user types SHALL be used for the next batch. When a field holds anything else, it SHALL show "Width must be a whole number from 64 to 2048." or "Height must be a whole number from 64 to 2048." below it.
+
+#### Scenario: Default size
+- **WHEN** the app starts
+- **THEN** Width and Height both show 1024 and no aspect-ratio preset is selected
+
+#### Scenario: One column
+- **WHEN** the Advanced Settings panel is shown
+- **THEN** Width and Height appear next to each other in the same column of the panel
+
+#### Scenario: Typed size is used
+- **GIVEN** the user types 800 into Width and 600 into Height
+- **WHEN** the user submits a prompt
+- **THEN** the batch's images are requested at width 800 and height 600
+
+#### Scenario: Limits are inclusive
+- **WHEN** the user types 64 into Width and 2048 into Height
+- **THEN** neither field shows a message
+
+#### Scenario: Out of range or not whole
+- **WHEN** the user types 4300, 63, 0, 12.5 or clears the Width field
+- **THEN** the Width field shows "Width must be a whole number from 64 to 2048."
+
+### Requirement: Aspect-ratio presets
+The panel SHALL show four preset buttons labelled "1:1", "16:9", "4:3" and "3:2". Clicking a preset that is not selected SHALL set Width and Height to its size (1080×1080, 1920×1080, 1440×1080 and 1620×1080 respectively) and SHALL show that preset as selected. Clicking the selected preset SHALL unselect it and leave Width and Height unchanged.
+
+#### Scenario: Click a preset
+- **WHEN** the user clicks "16:9"
+- **THEN** Width shows 1920, Height shows 1080, and "16:9" is shown as selected
+
+#### Scenario: Presets match their ratio
+- **WHEN** the user clicks "4:3" and then "3:2"
+- **THEN** the sizes are 1440×1080 and then 1620×1080
+
+#### Scenario: Switch presets
+- **GIVEN** "16:9" is selected
+- **WHEN** the user clicks "1:1"
+- **THEN** Width and Height show 1080, "1:1" is selected and "16:9" is not
+
+#### Scenario: Click the selected preset to unselect it
+- **GIVEN** "16:9" is selected and Width is 1280 and Height is 720
+- **WHEN** the user clicks "16:9"
+- **THEN** no preset is selected and Width and Height still show 1280 and 720
+
+### Requirement: Typed sizes select a matching preset
+While no preset is selected, typing a width or height SHALL change only that field, SHALL select the preset whose size exactly matches the resulting width and height, and SHALL select no preset when none matches.
+
+#### Scenario: Typing a preset's size
+- **GIVEN** no preset is selected, Width is 1920 and Height is 1024
+- **WHEN** the user changes Height to 1080
+- **THEN** "16:9" is shown as selected
+
+#### Scenario: Typing a size with no preset
+- **GIVEN** no preset is selected and Width is 1024 and Height is 1024
+- **WHEN** the user changes Width to 1280
+- **THEN** Height still shows 1024 and no preset is selected
+
+## ADDED Requirements
+
+### Requirement: A selected preset keeps its ratio
+While a preset is selected, typing a whole number into Width SHALL set Height to keep the preset's ratio, and typing a whole number into Height SHALL set Width the same way, rounded to the nearest whole pixel. The preset SHALL stay selected. Typing anything that is not a whole number SHALL leave the other field unchanged.
+
+#### Scenario: Width keeps the ratio
+- **GIVEN** "16:9" is selected
+- **WHEN** the user changes Width to 1280
+- **THEN** Height shows 720 and "16:9" stays selected
+
+#### Scenario: Height keeps the ratio
+- **GIVEN** "4:3" is selected
+- **WHEN** the user changes Height to 600
+- **THEN** Width shows 800 and "4:3" stays selected
+
+#### Scenario: Rounded to whole pixels
+- **GIVEN** "3:2" is selected
+- **WHEN** the user changes Width to 1000
+- **THEN** Height shows 667
+
+#### Scenario: Not a whole number
+- **GIVEN** "16:9" is selected and Height is 1080
+- **WHEN** the user clears the Width field
+- **THEN** Height still shows 1080, "16:9" stays selected, and Width shows its size message

@@ -1,24 +1,7 @@
-import {
-  STANDARD_WIDESCREEN,
-  SUPER_ULTRAWIDE,
-  TRUE_SQUARE,
-  WIDE_FORMAT,
-} from "../const";
+import { ASPECT_PRESETS } from "../const";
 
-const getResolutionName = (resolution) => {
-  switch (resolution) {
-    case "1080x1080":
-      return TRUE_SQUARE;
-    case "1920x1080":
-      return STANDARD_WIDESCREEN;
-    case "4300x1000":
-      return SUPER_ULTRAWIDE;
-    case "2880x900":
-      return WIDE_FORMAT;
-
-    default:
-      return null;
-  }
-};
+// The label of the preset whose size is exactly "WIDTHxHEIGHT", or null when none matches.
+const getResolutionName = (resolution) =>
+  ASPECT_PRESETS.find((preset) => `${preset.width}x${preset.height}` === resolution)?.label ?? null;
 
 export default getResolutionName;

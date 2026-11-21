@@ -8,10 +8,16 @@ import imgDownloader from "./imgDownloader";
 import sleep from "./sleep";
 import mergeDownloads from "./mergeDownloads";
 import fileExtension from "./fileExtension";
+import keepRatio from "./keepRatio";
+import { SIZE_MIN, SIZE_MAX, sizeError } from "./validateSize";
 import { loadDownloads, saveDownload, deleteDownload } from "./downloadStore";
 
 export {
+  SIZE_MIN,
+  SIZE_MAX,
+  sizeError,
   fileExtension,
+  keepRatio,
   mergeDownloads,
   loadDownloads,
   saveDownload,

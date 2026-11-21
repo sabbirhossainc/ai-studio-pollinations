@@ -5,18 +5,14 @@ import {
   deleteDownload,
   formatResolution,
   getResolutionName,
+  keepRatio,
   loadDownloads,
   mergeDownloads,
   saveDownload,
 } from "../helpers";
 import { toast } from "react-toastify";
 
-import {
-  STANDARD_WIDESCREEN,
-  SUPER_ULTRAWIDE,
-  TRUE_SQUARE,
-  WIDE_FORMAT,
-} from "../const";
+import { ASPECT_PRESETS } from "../const";
 import { useEffect, useState } from "react";
 
 // Seed input: empty (random) or a whole number of up to 9 digits.
@@ -54,7 +50,7 @@ const PollinationsProvider = ({ children }) => {
     width: "1024",
     height: "1024",
     seed: "",
-    ratio: null,
+    ratio: "1:1", // 1024×1024 is square, so the 1:1 preset starts selected (and locks the ratio)
   });
 
   useEffect(() => {
@@ -64,26 +60,29 @@ const PollinationsProvider = ({ children }) => {
     }));
   }, [data.models]);
 
+  // A selected preset keeps its ratio: typing one side recalculates the other.
+  // With no preset selected, only the typed side changes, and an exact preset size selects it.
   function setRatio(name, value) {
-    if (name === "width") {
-      const resolution = formatResolution(value, settings.height);
-      const ratio = getResolutionName(resolution);
+    const selected = ASPECT_PRESETS.find((p) => p.label === settings.ratio);
+
+    if (selected) {
+      const other = keepRatio(selected, name, value);
+      const otherName = name === "width" ? "height" : "width";
       setSettings({
         ...settings,
         [name]: value,
-        ratio,
+        ...(other !== null && { [otherName]: other }),
       });
+      return;
     }
 
-    if (name === "height") {
-      const resolution = formatResolution(settings.width, value);
-      const ratio = getResolutionName(resolution);
-      setSettings({
-        ...settings,
-        [name]: value,
-        ratio,
-      });
-    }
+    const width = name === "width" ? value : settings.width;
+    const height = name === "height" ? value : settings.height;
+    setSettings({
+      ...settings,
+      [name]: value,
+      ratio: getResolutionName(formatResolution(width, height)),
+    });
   }
 
   function handleChange(e) {
@@ -114,44 +113,22 @@ const PollinationsProvider = ({ children }) => {
     }
   }
 
-  function handleClick(ratio) {
-    switch (ratio) {
-      case TRUE_SQUARE:
-        setSettings({
-          ...settings,
-          width: "1080",
-          height: "1080",
-          ratio,
-        });
-        break;
-      case STANDARD_WIDESCREEN:
-        setSettings({
-          ...settings,
-          width: "1920",
-          height: "1080",
-          ratio,
-        });
-        break;
-      case SUPER_ULTRAWIDE:
-        setSettings({
-          ...settings,
-          width: "4300",
-          height: "1000",
-          ratio,
-        });
-        break;
-      case WIDE_FORMAT:
-        setSettings({
-          ...settings,
-          width: "2880",
-          height: "900",
-          ratio,
-        });
-        break;
+  // Clicking a preset sets its size and selects it; clicking the selected one unselects it.
+  function handleClick(label) {
+    const preset = ASPECT_PRESETS.find((p) => p.label === label);
+    if (!preset) return;
 
-      default:
-        break;
+    if (settings.ratio === preset.label) {
+      setSettings({ ...settings, ratio: null });
+      return;
     }
+
+    setSettings({
+      ...settings,
+      width: preset.width,
+      height: preset.height,
+      ratio: preset.label,
+    });
   }
 
   // Load kept downloads once, merged with any made before the load finished.

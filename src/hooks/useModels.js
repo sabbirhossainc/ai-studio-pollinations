@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 const useModels = () => {
   const [models, setModels] = useState([]);
@@ -36,6 +37,9 @@ const useModels = () => {
       setModels(imageModels);
     } catch (error) {
       setError(error);
+      // Raised once per failed load (not on renders). The fixed id also absorbs
+      // StrictMode's second load in development while the first toast is shown.
+      toast.error(error?.message, { toastId: "models-failed" });
     } finally {
       setLoading({
         state: false,

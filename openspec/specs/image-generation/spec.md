@@ -7,7 +7,7 @@ Generates a batch of AI images from a text prompt and the current settings, show
 ## Requirements
 
 ### Requirement: Prompt submission starts a batch
-The system SHALL start a new batch of 9 images when the user presses Enter in the prompt input or clicks the arrow button next to it, and the prompt text is non-empty. Each image SHALL use the current model, width and height settings and the seed assigned to its position in the batch.
+The system SHALL start a new batch of 9 images when the user presses Enter in the prompt input or clicks the arrow button next to it, the prompt text is non-empty, and the settings are submittable as the image-settings capability defines. Each image SHALL use the current model, width and height settings and the seed assigned to its position in the batch.
 
 #### Scenario: Enter with a prompt
 - **WHEN** the user types "a red fox" and presses Enter while no batch is running
@@ -20,6 +20,11 @@ The system SHALL start a new batch of 9 images when the user presses Enter in th
 #### Scenario: Enter with empty input
 - **WHEN** the user presses Enter or clicks the arrow button while the prompt input is empty
 - **THEN** no batch starts and the result grid is unchanged
+
+#### Scenario: Settings not submittable
+- **GIVEN** the settings are not submittable (for example, no model is selected)
+- **WHEN** the user submits "a red fox"
+- **THEN** no batch starts, a running batch keeps running, and the result grid is unchanged
 
 ### Requirement: Images appear one at a time
 The system SHALL request the images of a batch one after another, adding a loading card to the result grid for each image when its request starts and replacing it with the image or an error when the request ends.
