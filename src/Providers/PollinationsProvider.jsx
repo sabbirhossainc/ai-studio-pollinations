@@ -4,6 +4,7 @@ import { AUDIO_PAGE, TEXT_PAGE } from "./mediaPages";
 
 import {
   deleteDownload,
+  pickDefaultModel,
   formatResolution,
   getResolutionName,
   keepRatio,
@@ -79,7 +80,7 @@ const PollinationsProvider = ({ children }) => {
   useEffect(() => {
     setSettings((prev) => ({
       ...prev,
-      model: data?.models?.at(0)?.name ?? "",
+      model: pickDefaultModel(data?.models)?.name ?? "", // the most cost-effective model
     }));
   }, [data.models]);
 

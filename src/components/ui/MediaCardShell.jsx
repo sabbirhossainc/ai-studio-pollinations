@@ -9,7 +9,9 @@ const boxStyle = "w-full h-48";
 // ImageCard's shell (seed badge, "×" remove button, bottom-right download icon, loading
 // and error states) around the content of an audio or text card. `children` is shown
 // once the item has loaded. `onRemove` is passed only on the Downloaded page.
-const MediaCardShell = ({ item, onRemove, children }) => {
+// `contentClass` replaces the loaded content box size (text cards grow with their answer),
+// and `className` is added to the card itself.
+const MediaCardShell = ({ item, onRemove, children, contentClass = boxStyle, className }) => {
   const { addDownload } = useContext(PollinationsContext);
 
   const handleDownload = (e) => {
@@ -55,13 +57,18 @@ const MediaCardShell = ({ item, onRemove, children }) => {
         >
           <DownloadIcon />
         </div>
-        <div className={addClasses(boxStyle, "bg-[#0f0f0f]")}>{children}</div>
+        <div className={addClasses(contentClass, "bg-[#0f0f0f]")}>{children}</div>
       </>
     );
   }
 
   return (
-    <div className="image-card rounded-xl overflow-hidden cursor-pointer relative">
+    <div
+      className={addClasses(
+        "image-card rounded-xl overflow-hidden cursor-pointer relative",
+        className
+      )}
+    >
       {item?.seed != null && (
         <span className="absolute top-2 left-2 z-10 rounded bg-black/60 px-2 py-0.5 text-xs text-zinc-200">
           Seed {item.seed}

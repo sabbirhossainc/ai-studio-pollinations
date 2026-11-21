@@ -89,6 +89,27 @@ Switching between pages SHALL keep each create page's prompt text, settings, res
 - **WHEN** the user switches from Create Image to Create Audio and back
 - **THEN** Create Audio shows "Hello there" and Create Image shows "a red fox"
 
+### Requirement: Current page is kept in the URL
+The URL SHALL name the current page: no `page` parameter for Create Image, and `?page=audio`, `?page=text` or `?page=download` for the others. Opening or reloading a URL SHALL show its page from the first render. Switching pages SHALL update the URL and add a history entry, so Back and Forward return to earlier pages. An unknown `page` value SHALL open Create Image and correct the URL.
+
+#### Scenario: Reload keeps the page
+- **GIVEN** the Create Text page is shown
+- **WHEN** the user reloads the page
+- **THEN** the URL still ends with `?page=text` and the Create Text page is shown, without showing Create Image first
+
+#### Scenario: URL follows the header
+- **WHEN** the user clicks "Create Audio" and then "Create Image"
+- **THEN** the URL ends with `?page=audio` and then has no `page` parameter
+
+#### Scenario: Back button
+- **GIVEN** the user went from Create Image to Create Audio to Downloaded
+- **WHEN** the user presses Back twice
+- **THEN** Create Audio and then Create Image are shown, with matching URLs
+
+#### Scenario: Unknown page
+- **WHEN** the user opens `/?page=junk`
+- **THEN** Create Image is shown and the `page` parameter is removed from the URL
+
 ### Requirement: Create pages work independently
 Starting, stopping or restarting a batch on one create page SHALL NOT start, stop, clear or change the batch or results of another create page, and a batch SHALL keep running while the user is on another page.
 

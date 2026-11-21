@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { NO_MODEL_MESSAGE, SEED_PATTERN } from "../const";
+import { pickDefaultModel } from "../helpers";
 import useBatch from "./useBatch";
 import useModels from "./useModels";
 
 // State for one non-image create page (audio or text): its model list, settings, prompt,
 // results and batch. Returns the page shape that useCreatePage hands to components.
 // - withModel(settings, model): the settings after `model` is selected (audio also picks
-//   that model's first voice); used when the list arrives and when the user picks a model
+//   that model's default voice); used when the list arrives and when the user picks a model
 const useMediaPage = ({
   kind,
   modelsPath,
@@ -30,9 +31,9 @@ const useMediaPage = ({
     readResult,
   });
 
-  // The first model is the default once the list arrives.
+  // The most cost-effective model is the default once the list arrives.
   useEffect(() => {
-    setSettings((prev) => withModel(prev, models.at(0)));
+    setSettings((prev) => withModel(prev, pickDefaultModel(models)));
     // withModel is fixed per page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [models]);

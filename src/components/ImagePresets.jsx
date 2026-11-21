@@ -9,6 +9,13 @@ const EMPTY_RESULTS = {
   text: "No Text Generated Yet!",
 };
 
+// Audio and text make one full-width card per prompt, so it is easy to read.
+const RESULT_GRIDS = {
+  image: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4",
+  audio: "grid grid-cols-1 gap-4",
+  text: "grid grid-cols-1 gap-4",
+};
+
 // The "Result" grid of a create page (`kind`), or every download on the Downloaded page.
 const ImagePresets = ({ route, kind = "image" }) => {
   const { downloads, removeDownload } = useContext(PollinationsContext);
@@ -19,7 +26,7 @@ const ImagePresets = ({ route, kind = "image" }) => {
       {route !== "download" ? (
         <>
           <h3 className="text-zinc-200 mb-4 font-bold text-lg">Result</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
+          <div className={RESULT_GRIDS[kind]}>
             {results?.length > 0 ? (
               results?.map((item) => <ResultCard item={item} key={item.id} />)
             ) : (

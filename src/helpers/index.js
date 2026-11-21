@@ -11,6 +11,7 @@ import sleep from "./sleep";
 import mergeDownloads from "./mergeDownloads";
 import fileExtension from "./fileExtension";
 import saveItemFile from "./saveItemFile";
+import { toPrice, pickDefaultModel, defaultVoice } from "./defaultModel";
 import keepRatio from "./keepRatio";
 import { SIZE_MIN, SIZE_MAX, sizeError } from "./validateSize";
 import { loadDownloads, saveDownload, deleteDownload } from "./downloadStore";
@@ -21,6 +22,9 @@ export {
   sizeError,
   fileExtension,
   saveItemFile,
+  toPrice,
+  pickDefaultModel,
+  defaultVoice,
   keepRatio,
   mergeDownloads,
   loadDownloads,

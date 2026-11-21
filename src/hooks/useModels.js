@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { toPrice } from "../helpers";
 
 // Image models: the list mixes image and video models; keep image models that don't
 // need a paid balance. `name` is sent to the API; `title` is shown in the dropdown.
+// `price` is the cost per image, which only flat-rate models list (others are priced per
+// token and can't be compared per image); it picks the default (helpers/defaultModel).
 export const toImageModels = (modelData) =>
   modelData
     .filter((model) => model?.category === "image" && !model?.paid_only)
-    .map((model) => ({ name: model.name, title: model.title || model.name }));
+    .map((model) => ({
+      name: model.name,
+      title: model.title || model.name,
+      price: model.flat_rate ? toPrice(model.pricing?.completionImageTokens) : null,
+      community: Boolean(model.community),
+      health: model.health?.status,
+    }));
 
 const IMAGE_OPTIONS = {
   toastId: "models-failed",

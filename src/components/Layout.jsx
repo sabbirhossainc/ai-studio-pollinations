@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useUrlRoute } from "../hooks";
 
 import Glow from "./ui/Glow";
 import WelcomeMessage from "./WelcomeMessage";
@@ -18,7 +18,8 @@ const PANELS = {
 };
 
 const Layout = () => {
-  const [route, setRoute] = useState("create");
+  // The page comes from the URL (?page=…), so it survives a reload.
+  const [route, setRoute] = useUrlRoute();
   const kind = CREATE_KINDS[route];
   const Panel = PANELS[kind];
 
