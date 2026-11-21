@@ -7,7 +7,7 @@ Defines the Advanced Settings panel on the create page: loading and choosing the
 ## Requirements
 
 ### Requirement: Model list loads on start
-The system SHALL request the list of available image models when the app starts. While it loads, the model dropdown SHALL show "Fetching models...". When it has loaded, the dropdown SHALL list the models and the first one SHALL be selected.
+The system SHALL request the list of available image models when the app starts. While it loads, the model dropdown SHALL show "Fetching models...". When it has loaded, the dropdown SHALL list the models in the list's order, and the most cost-effective model SHALL be selected (see "Default model is the most cost-effective")
 
 #### Scenario: Models loading
 - **GIVEN** the model list has been requested and has not arrived yet
@@ -16,7 +16,20 @@ The system SHALL request the list of available image models when the app starts.
 
 #### Scenario: Models loaded
 - **WHEN** the model list arrives
-- **THEN** the dropdown lists the models and the first model in the list is selected
+- **THEN** the dropdown lists the models in the list's order and the most cost-effective model is selected
+
+### Requirement: Default model is the most cost-effective
+When the model list arrives, the most cost-effective model SHALL be selected: the one with the lowest listed price among models not marked as community models, preferring healthy ones, with list order breaking ties, or the first model when none has a price. An image model's price is its listed price per image; models priced per token have no comparable price. The dropdown SHALL still list every model in the list's order.
+
+#### Scenario: Cheapest image model is the default
+- **GIVEN** the list has "Z-Image Turbo" first at 0.004 per image and "FLUX.1 Schnell" later at 0.002 per image, both healthy
+- **WHEN** the model list arrives
+- **THEN** "FLUX.1 Schnell" is selected
+
+#### Scenario: Community and unpriced models are not the default
+- **GIVEN** the list has a community model with no price and an official model at 0.002 per image
+- **WHEN** the model list arrives
+- **THEN** the official model is selected, and the community model is still listed
 
 ### Requirement: Model list failure
 If the model list cannot be loaded, the system SHALL show an error notification with the failure message when the load fails, SHALL NOT show it again on later re-renders of the page, and SHALL leave the model dropdown without options.

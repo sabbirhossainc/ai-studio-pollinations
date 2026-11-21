@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { addClasses, fileExtension, imgDownloader } from "../helpers";
+import { addClasses, saveItemFile } from "../helpers";
 import { DownloadIcon, Loader } from "../utils/svgs";
 import { PollinationsContext } from "../contexts";
 import { toast } from "react-toastify";
@@ -12,9 +12,7 @@ const ImageCard = ({ item, onRemove }) => {
 
   const handleDownload = (e) => {
     e.stopPropagation();
-    // Result cards have the blob; Downloaded page entries carry its `type`.
-    const extension = fileExtension(item?.blob?.type ?? item?.type);
-    imgDownloader(item?.image, `${item?.alt}${extension}`);
+    saveItemFile(item); // named <alt> plus the extension for the image type
     addDownload(item); // keeps one entry per image; already-kept items are skipped
     toast.success(`Downloaded! (${item?.size} bytes)`, { toastId: item?.id });
   };

@@ -1,25 +1,30 @@
-import { useContext } from "react";
 import { ArrowIcon, SearchIcon, StopIcon } from "../utils/svgs";
-import { PollinationsContext } from "../contexts";
+import { useCreatePage } from "../hooks";
 
-const SearchBar = () => {
-  const {
-    text,
-    setText,
-    settings,
-    handleGenerateImages,
-    isGenerating,
-    stopGeneration,
-  } = useContext(PollinationsContext);
+const BUTTON_LABELS = {
+  image: "Generate images",
+  audio: "Generate audio",
+  text: "Generate text",
+};
+
+const PLACEHOLDERS = {
+  image: "Create with Prompts",
+  audio: "Type the text to speak",
+  text: "Ask anything",
+};
+
+// The prompt bar of one create page (`kind`: "image", "audio" or "text").
+const SearchBar = ({ kind = "image" }) => {
+  const { prompt, setPrompt, generate, isGenerating, stop } = useCreatePage(kind);
 
   const handleText = (e) => {
-    setText(e.target.value);
+    setPrompt(e.target.value);
   };
 
   // Enter submits, cancelling the batch in progress. The button submits when idle
-  // and stops the running batch (keeping its images) while generating.
+  // and stops the running batch (keeping its results) while generating.
   const submit = () => {
-    if (text) handleGenerateImages(settings, text);
+    if (prompt) generate();
   };
 
   const handleKeyDown = (e) => {
@@ -34,17 +39,17 @@ const SearchBar = () => {
         </div>
         <input
           type="text"
-          value={text}
+          value={prompt}
           onChange={handleText}
           onKeyDown={handleKeyDown}
-          placeholder="Create with Prompts"
+          placeholder={PLACEHOLDERS[kind]}
           className="outline-none w-full py-4 px-2 bg-transparent text-white placeholder-zinc-400 text-lg"
         />
         <button
-          onClick={isGenerating ? stopGeneration : submit}
-          aria-label={isGenerating ? "Stop generating" : "Generate images"}
+          onClick={isGenerating ? stop : submit}
+          aria-label={isGenerating ? "Stop generating" : BUTTON_LABELS[kind]}
           className={`${
-            isGenerating || text.trim().length > 0
+            isGenerating || prompt.trim().length > 0
               ? "bg-purple-600 hover:bg-purple-500"
               : "bg-zinc-800 hover:bg-zinc-700"
           } transition-colors p-4 mr-1 rounded-full`}

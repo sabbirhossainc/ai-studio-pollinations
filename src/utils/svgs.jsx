@@ -10,12 +10,11 @@ export const DownloadIcon = () => {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="lucide lucide-image-down-icon lucide-image-down"
+      className="lucide lucide-download-icon lucide-download"
     >
-      <path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" />
-      <path d="m14 19 3 3v-5.5" />
-      <path d="m17 22 3-3" />
-      <circle cx="9" cy="9" r="2" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M12 15V3" />
     </svg>
   );
 };
