@@ -6,17 +6,20 @@ import { toast } from "react-toastify";
 
 const cardStyle = "w-full h-48 object-cover";
 
-const ImageCard = ({ item }) => {
-  const { downloads, setDownloads } = useContext(PollinationsContext);
+// `onRemove` is passed only on the Downloaded page.
+const ImageCard = ({ item, onRemove }) => {
+  const { addDownload } = useContext(PollinationsContext);
 
   const handleDownload = (e) => {
     e.stopPropagation();
     imgDownloader(item?.image, `${item?.alt}.png`);
-    const isDownloaded = downloads?.some((d) => d?.id === item?.id);
-    if (!isDownloaded) {
-      setDownloads([...downloads, item]);
-    }
+    addDownload(item); // keeps one entry per image; already-kept items are skipped
     toast.success(`Downloaded! (${item?.size} bytes)`, { toastId: item?.id });
+  };
+
+  const handleRemove = (e) => {
+    e.stopPropagation();
+    onRemove();
   };
 
   let content;
@@ -59,6 +62,17 @@ const ImageCard = ({ item }) => {
         <span className="absolute top-2 left-2 z-10 rounded bg-black/60 px-2 py-0.5 text-xs text-zinc-200">
           Seed {item.seed}
         </span>
+      )}
+      {onRemove && (
+        <button
+          type="button"
+          aria-label="Remove from Downloaded"
+          title="Remove from Downloaded"
+          onClick={handleRemove}
+          className="absolute top-2 right-2 z-10 rounded bg-black/60 px-2 text-sm leading-6 text-zinc-200 hover:bg-red-600"
+        >
+          ×
+        </button>
       )}
       {content}
     </div>

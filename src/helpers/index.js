@@ -6,8 +6,14 @@ import fetchWithTimeout from "./fetchWithTimeout";
 import addClasses from "./addClasses";
 import imgDownloader from "./imgDownloader";
 import sleep from "./sleep";
+import mergeDownloads from "./mergeDownloads";
+import { loadDownloads, saveDownload, deleteDownload } from "./downloadStore";
 
 export {
+  mergeDownloads,
+  loadDownloads,
+  saveDownload,
+  deleteDownload,
   capitalizeFirstLetter,
   formatResolution,
   getResolutionName,

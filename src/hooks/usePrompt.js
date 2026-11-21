@@ -21,14 +21,12 @@ const readErrorMessage = async (response) => {
 };
 
 // Revoke a batch's object URLs, except those still shown on the Downloaded page.
-const releaseObjectUrls = (batch, downloads) => {
-  batch.objectUrls.forEach((objectUrl, id) => {
-    const isDownloaded = downloads?.some((item) => item?.id === id);
-    if (!isDownloaded) URL.revokeObjectURL(objectUrl);
-  });
+// Revoke all of a batch's object URLs. Downloads have their own URLs, so none are shared.
+const releaseObjectUrls = (batch) => {
+  batch.objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
 };
 
-const usePrompt = (setImagesData, downloadsRef) => {
+const usePrompt = (setImagesData) => {
   // The current batch: { controller: AbortController, objectUrls: Map<id, url> }
   const batchRef = useRef(null);
 
@@ -93,7 +91,8 @@ const usePrompt = (setImagesData, downloadsRef) => {
         const objectUrl = URL.createObjectURL(blob);
         batch.objectUrls.set(id, objectUrl);
 
-        updateImage({ image: objectUrl, isLoading: false, size: blob.size });
+        // `blob` lets a download keep its own copy (see addDownload in the provider).
+        updateImage({ image: objectUrl, blob, isLoading: false, size: blob.size });
         toast.success("Successfully Generated!");
       } catch (error) {
         // Cancelled by a newer prompt: end silently.
@@ -119,7 +118,7 @@ const usePrompt = (setImagesData, downloadsRef) => {
     const previous = batchRef.current;
     if (previous) {
       previous.controller.abort();
-      releaseObjectUrls(previous, downloadsRef?.current);
+      releaseObjectUrls(previous);
     }
 
     const batch = { controller: new AbortController(), objectUrls: new Map() };
