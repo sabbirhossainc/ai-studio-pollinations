@@ -35,7 +35,11 @@ const SearchBar = () => {
         />
         <button
           onClick={submit}
-          className="bg-zinc-800 hover:bg-zinc-700 transition-colors p-4 mr-1 rounded-full"
+          className={`${
+            text.trim().length > 0
+              ? "bg-purple-600 hover:bg-purple-500"
+              : "bg-zinc-800 hover:bg-zinc-700"
+          } transition-colors p-4 mr-1 rounded-full`}
         >
           <ArrowIcon />
         </button>

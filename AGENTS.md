@@ -25,11 +25,11 @@ There is no test framework and there are no tests.
 
 ## Environment
 
-All `.env*` files are gitignored, so a fresh clone has none. Create `.env` (and put the key in `.env.local`, which overrides it) with the variables below. Vite exposes only variables that start with `VITE_`:
+All `.env*` files are gitignored, so a fresh clone has none. Create a single `.env.local` with all of the variables below; there is no `.env`. Vite exposes only variables that start with `VITE_`:
 
 - `VITE_POLLINATIONS_BASE_URL`: `https://gen.pollinations.ai`. Model list: `GET /image/models` (no auth; returns objects, and `useModels` keeps `category === "image"` with `!paid_only` and maps them to `{ name, title }`, using `name` when `title` is missing; the dropdown shows `title` and sends `name` unchanged). Image: `GET /image/<encoded prompt>?model=&width=&height=&seed=&nologo=true`.
-- `VITE_POLLINATIONS_TIMEOUT_INTERVAL`: per-image request timeout in ms.
-- `VITE_POLLINATIONS_API_KEY`: Pollinations `sk_` secret key, set in `.env.local` only and sent as `Authorization: Bearer`. Without it every image request returns 401. Because it is a `VITE_` variable it is bundled into the client, so this setup is for local use only, not a public deploy. `pk_` keys are rejected for generation.
+- `VITE_POLLINATIONS_TIMEOUT_INTERVAL`: per-image request timeout in ms (falls back to `10000` when missing or invalid).
+- `VITE_POLLINATIONS_API_KEY`: Pollinations `sk_` secret key, sent as `Authorization: Bearer`. Without it every image request returns 401. Because it is a `VITE_` variable it is bundled into the client, so this setup is for local use only, not a public deploy. `pk_` keys are rejected for generation.
 
 Failed image requests show the API's own `error.message` on the card (Pollinations errors are `{ status, success: false, error: { code, message } }`).
 
