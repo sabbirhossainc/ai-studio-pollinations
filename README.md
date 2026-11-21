@@ -1,114 +1,66 @@
-# 🧠 AI Image Generator with Pollinations API
+# 🧠 AI Studio with Pollinations API
 
-This project is a React application built using **Vite** and **JavaScript** (no TypeScript), fulfilling all assignment requirements. It allows users to generate AI images from text prompts via the Pollinations AI REST API, manage settings like model selection and image dimensions, and download generated images with state-based routing — all without using external routing libraries.
-
----
-
-## 📋 Project Overview
-
-- Created a **Vite React** project with JavaScript (no TypeScript).
-- Used **state-based routing** to conditionally render different pages (`create`, `download`, etc.) based on a `route` state, without using React Router or other libraries.
-- Implemented image generation by calling Pollinations AI’s REST API using **fetch** (no Axios).
-- Developed an **Advanced Settings** section allowing users to select the model, image height, width, and ratio presets.
-- Fetches the list of available image models dynamically from Pollinations AI API and populates the Model select options.
-- Generates a **random seed** for every image request to ensure unique images for the same prompt.
-- Supports image placeholders and shows user-friendly error messages for failed image loads or API timeouts.
-- Displays 9 images per search in the Result section.
-- Adds a **Download** button for each generated image that triggers downloading the image locally.
-- Tracks downloaded images in state and displays a unique list on the Download page.
-- Shows error notifications messages with **React Toastify**, integrated to display API and app errors smoothly.
-- Followed all assignment constraints strictly: no TypeScript, no React Router, no Axios, and used only the provided HTML template from the `dist` folder.
+A React application built with **Vite** and **JavaScript** (no TypeScript) that generates **images**, **speech (audio)** and **text** from prompts with the [Pollinations AI](https://pollinations.ai) REST API, and lets you download the results. It started as an assignment, and its constraints still apply: no TypeScript, no React Router, no Axios, and the provided Tailwind HTML template kept as it is, apart from a few deliberate layout changes.
 
 ---
 
 ## 🚀 Features
 
-### ✅ State-Based Routing
+### ✅ Three create pages and a Downloaded page
 
-- Managed routing manually using a React state variable named `route`.
-- Conditional rendering of pages like `Create Image` and `Downloaded Images` based on the current `route` value.
-- Navigation controlled from a navbar without using external routing libraries.
+- **Create Image**: 9 images per prompt, with model, width, height, seed and aspect-ratio presets (1:1, 16:9, 4:3, 3:2).
+- **Create Audio**: text-to-speech with model, voice and seed. Each model defaults to an `en-US` voice when it has one.
+- **Create Text**: a text answer from the selected model and seed.
+- **Downloaded**: every item you downloaded, of every kind, with a "×" button to remove it.
 
-### ✅ Image Generation with Pollinations AI REST API
+### ✅ Models
 
-- Text prompt input triggers API call to generate images.
-- Advanced settings include model selection (fetched dynamically), height, width, and ratio presets.
-- Generates random seeds for every image request to ensure unique images.
+- Model lists are fetched from Pollinations on load. Only free models are listed, so video is not offered (every Pollinations video model is paid only).
+- The default model is the most cost-effective one: the lowest price among non-community models, preferring healthy ones.
 
-### ✅ Download Functionality
+### ✅ Chat-style prompt bar
 
-- Download button allows users to save generated images locally.
-- Tracks downloaded images in app state.
-- Download page shows a unique list of downloaded images without duplicates.
+- The prompt bar stays docked at the bottom of the window while results scroll, and the textarea grows with the text.
+- **Enter** generates and **Shift+Enter** inserts a new line. The bar shows the current settings as chips.
+- While a batch runs, the round button becomes **Stop**, which ends the batch and keeps the results already loaded.
+- **Prompt history**: ArrowUp/ArrowDown (or the chevron buttons) step through the last 50 prompts of each page, kept in IndexedDB.
 
-### ✅ Responsive and Clean UI
+### ✅ Batches and seeds
 
-- Used the provided HTML/Tailwind CSS template strictly without modifications.
-- Maintained consistent UX/UI as per assignment guidelines.
+- Requests in a batch run one after another, with a placeholder card for each one while it loads.
+- A batch uses one base seed (yours, or a random one) and item `i` uses `seed + i`, so the same prompt, settings and seed give the same results.
+- Starting a new batch cancels the running one on that page. The pages are independent, so each can run its own batch.
 
-### ✅ Toast Notifications (React Toastify)
+### ✅ Downloads
 
-- Integrated **React Toastify** for responsive, visually appealing toast messages.
-- Automatically displays **error messages** and **notifications** based on model API responses.
-- Notifies users about image generation success, API errors, timeouts, and download actions (with file size).
+- Every card has a download button. Files get the right extension (`.jpg`/`.png`/`.webp`/…, `.mp3`/`.wav`/…, `.txt`).
+- Downloads are saved in IndexedDB, so the Downloaded page survives a reload. If IndexedDB is unavailable they work for the session only, with a warning toast.
 
-### ✅ Image Loader and Error Handling
+### ✅ Routing without a router
 
-- Displays placeholders while images load.
-- Implements fetch timeouts to detect slow API responses.
-- Shows fallback messages such as "Unable to Load" when image loading fails.
+- The current page lives in the `page` query parameter (`/`, `?page=audio`, `?page=text`, `?page=download`), so a reload reopens the same page and Back/Forward switch pages.
+
+### ✅ Errors and notifications
+
+- Requests time out after a configurable interval and show "Unable to load!" on the card.
+- Failed requests show the API's own error message on the card. Model-load failures and invalid settings (no model, size outside 64–2048) show **React Toastify** toasts.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- React (with hooks)
+- React 19 (hooks and one context, no store library)
 - JavaScript (no TypeScript)
-- Vite (project setup)
-- React Toastify (notifications)
-- Fetch API (network requests)
-- Tailwind CSS (UI styling via provided template)
+- Vite 6
+- Tailwind CSS v4 (`@tailwindcss/vite`, no config file)
+- React Toastify
+- Fetch API and IndexedDB
 
 ---
 
-## 📂 Project Structure
+## ⚙️ Setup & Run
 
-```
-src/
-├── components/
-| ├── ui/
-| | └── Glow.jsx
-│ ├── Header.jsx
-│ ├── ImageCard.jsx
-│ ├── ImagePresets.jsx
-│ ├── Layout.jsx
-│ ├── SearchBar.jsx
-│ ├── SettingsPanel.jsx
-│ └── WelcomeMessage.jsx
-├── const/
-| └── index.js
-├── contexts/
-| └── index.js
-├── helpers/
-| └── index.js
-├── hooks/
-| ├── index.js
-| ├── useModels.js
-| └── usePrompt.js
-├── Providers/
-| ├── index.js
-| └── PollinationsProvider.jsx
-├── utils/
-| └── svgs.jsx
-├── App.jsx
-└── main.jsx
-```
-
----
-
-## ⚙️ Setup & Run Instructions
-
-1. Clone your repo and navigate inside:
+1. Clone the repo and go into it:
 
    ```bash
    git clone https://github.com/sabbirhossainc/ai-studio-pollinations.git
@@ -116,10 +68,57 @@ src/
    ```
 
 2. Install dependencies:
+
    ```bash
    npm install
    ```
-3. Run the dev server:
+
+3. Create a `.env.local` file in the project root (all `.env*` files are gitignored):
+
+   ```env
+   VITE_POLLINATIONS_BASE_URL=https://gen.pollinations.ai
+   VITE_POLLINATIONS_TIMEOUT_INTERVAL=30000
+   VITE_POLLINATIONS_API_KEY=sk_your_secret_key
+   ```
+
+   - `VITE_POLLINATIONS_API_KEY` must be an `sk_` secret key from [enter.pollinations.ai](https://enter.pollinations.ai). Without it every generation request returns 401, and `pk_` keys are rejected. Allow the image, audio and text categories for the key there.
+   - `VITE_POLLINATIONS_TIMEOUT_INTERVAL` is the per-request timeout in ms (default `10000`). Use at least `30000` for text answers from larger models.
+   - ⚠️ `VITE_` variables are bundled into the client, so this setup is for local use only, not for a public deploy.
+
+4. Run the dev server:
+
    ```bash
    npm run dev
    ```
+
+Other scripts:
+
+```bash
+npm run build     # production build to dist/
+npm run preview   # serve the built dist/
+npm run lint      # ESLint
+```
+
+---
+
+## 📂 Project Structure
+
+```
+src/
+├── components/          # UI (re-exported from index.js)
+│   ├── ui/              # Glow, Label, MediaCardShell, ModelOptions
+│   ├── Header.jsx, Layout.jsx, WelcomeMessage.jsx
+│   ├── SearchBar.jsx    # chat-style prompt bar
+│   ├── SettingsPanel.jsx, AudioSettingsPanel.jsx, TextSettingsPanel.jsx
+│   ├── ImagePresets.jsx # results / downloads grid
+│   └── ResultCard.jsx, ImageCard.jsx, AudioCard.jsx, TextCard.jsx
+├── const/               # shared constants (aspect presets, messages, limits)
+├── contexts/            # PollinationsContext
+├── helpers/             # URL builders, fetchWithTimeout, IndexedDB stores, validation, downloads
+├── hooks/               # useBatch, usePrompt, useMediaPage, useCreatePage, useModels,
+│                        # usePromptHistory, useUrlRoute
+├── Providers/           # PollinationsProvider (app state), mediaPages (audio/text configs)
+├── utils/svgs.jsx       # icons
+├── App.jsx
+└── main.jsx
+```

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>AI Studio</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <path fill="#ffffff" d="M30 12 C31.5 22 34 24.5 44 26 C34 27.5 31.5 30 30 40 C28.5 30 26 27.5 16 26 C26 24.5 28.5 22 30 12 Z"/>
+  <path fill="#ffffff" d="M48 40 C48.6 44 49.6 45 53.5 45.5 C49.6 46 48.6 47 48 51 C47.4 47 46.4 46 42.5 45.5 C46.4 45 47.4 44 48 40 Z"/>
+</svg>

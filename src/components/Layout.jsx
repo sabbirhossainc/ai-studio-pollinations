@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useUrlRoute } from "../hooks";
 
 import Glow from "./ui/Glow";
@@ -16,12 +17,23 @@ const PANELS = {
   audio: AudioSettingsPanel,
   text: TextSettingsPanel,
 };
+// Browser tab title per page; index.html's <title> is the first-paint fallback.
+const PAGE_TITLES = {
+  create: "Create Image",
+  audio: "Create Audio",
+  text: "Create Text",
+  download: "Downloaded",
+};
 
 const Layout = () => {
   // The page comes from the URL (?page=…), so it survives a reload.
   const [route, setRoute] = useUrlRoute();
   const kind = CREATE_KINDS[route];
   const Panel = PANELS[kind];
+
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[route]} · AI Studio`;
+  }, [route]);
 
   return (
     <>
